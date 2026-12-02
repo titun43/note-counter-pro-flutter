@@ -69,6 +69,22 @@ jobs:
     - name: Clean build cache
       run: flutter clean && flutter pub get
 
+    - name: Free disk space (ubuntu-latest is tight for Flutter release builds)
+      run: |
+        export ANDROID_HOME=/usr/local/lib/android/sdk
+        echo "=== Disk BEFORE cleanup ==="
+        df -h /
+        echo ""
+        echo "=== Removing Android emulator, system-images, sources, AVDs (not needed for build) ==="
+        du -sh $ANDROID_HOME/emulator $ANDROID_HOME/system-images $ANDROID_HOME/sources ~/.android/avd 2>/dev/null || true
+        rm -rf $ANDROID_HOME/emulator $ANDROID_HOME/system-images $ANDROID_HOME/sources ~/.android/avd 2>/dev/null || true
+        echo ""
+        echo "=== Disk AFTER cleanup ==="
+        df -h /
+        echo ""
+        echo "=== Installed NDK versions (kept both, untouched) ==="
+        ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No NDK found"
+
     - name: Build APK
       run: flutter build apk --release --no-tree-shake-icons --target-platform android-arm64,android-x64
 
