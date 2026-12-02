@@ -39,6 +39,13 @@ class GlassNavBar extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    // System navigation bar inset (edge-to-edge is enabled in main.dart).
+    // 3-button nav mode: ~48px inset. Gesture nav mode: small/0.
+    // The floating bar must clear the system nav buttons, otherwise the tab
+    // buttons hide behind the 3-button system navigation bar. Gesture mode
+    // stays fine because its inset is small.
+    final double bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+
     final tabs = [
       _NavBarItem(
         icon: Icons.calculate_outlined,
@@ -75,7 +82,9 @@ class GlassNavBar extends StatelessWidget {
     ];
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      // bottom margin includes the system nav-bar inset so the floating bar
+      // always clears the 3-button system navigation bar (edge-to-edge).
+      margin: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottomInset),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(

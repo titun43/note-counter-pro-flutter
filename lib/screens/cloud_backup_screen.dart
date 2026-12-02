@@ -295,7 +295,7 @@ class _CloudBackupScreenState extends State<CloudBackupScreen> {
                     ],
                   ),
                 ),
-      bottomNavigationBar: const BannerAdWidget(),
+      bottomNavigationBar: const BottomBannerAd(),
     );
   }
 

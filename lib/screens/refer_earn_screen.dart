@@ -309,7 +309,7 @@ class _ReferEarnScreenState extends State<ReferEarnScreen> {
                 ],
               ),
             ),
-      bottomNavigationBar: const BannerAdWidget(),
+      bottomNavigationBar: const BottomBannerAd(),
     );
   }
 

@@ -251,7 +251,7 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
           const SizedBox(height: 32),
         ],
       ),
-      bottomNavigationBar: const BannerAdWidget(),
+      bottomNavigationBar: const BottomBannerAd(),
     );
   }
 

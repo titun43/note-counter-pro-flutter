@@ -140,7 +140,7 @@ class _ReminderHistoryScreenState extends State<ReminderHistoryScreen> {
                     );
                   },
                 ),
-      bottomNavigationBar: const BannerAdWidget(),
+      bottomNavigationBar: const BottomBannerAd(),
     );
   }
 }

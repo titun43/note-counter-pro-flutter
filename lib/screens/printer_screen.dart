@@ -283,7 +283,7 @@ class _PrinterScreenState extends State<PrinterScreen> {
                 ],
               ),
             ),
-      bottomNavigationBar: const BannerAdWidget(),
+      bottomNavigationBar: const BottomBannerAd(),
     );
   }
 }

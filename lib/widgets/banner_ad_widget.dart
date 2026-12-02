@@ -125,3 +125,28 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     );
   }
 }
+
+/// Banner ad wrapper for use as a Scaffold's `bottomNavigationBar`.
+///
+/// Edge-to-edge is enabled in main.dart, and Flutter's Scaffold does NOT
+/// auto-pad a *custom* bottomNavigationBar widget with the system nav-bar
+/// inset (only Material's own NavigationBar/BottomAppBar do that internally).
+/// A plain [BannerAdWidget] in `bottomNavigationBar` therefore renders behind
+/// the 3-button system navigation bar. This wrapper adds the system nav-bar
+/// inset as bottom padding so the ad (and any hidden/empty placeholder state)
+/// always clears it. Use [BannerAdWidget] directly for non-bottom placements
+/// (e.g. the top banner in the main Scaffold body).
+class BottomBannerAd extends StatelessWidget {
+  const BottomBannerAd({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // viewPadding is the raw system inset — never modified by Scaffold's
+    // MediaQuery, so this is reliable inside the bottomNavigationBar slot.
+    final double bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: const BannerAdWidget(),
+    );
+  }
+}
