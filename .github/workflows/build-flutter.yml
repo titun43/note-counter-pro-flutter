@@ -86,15 +86,15 @@ jobs:
         ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No NDK found"
 
     - name: Build APK
-      run: flutter build apk --debug --no-tree-shake-icons --target-platform android-arm64,android-x64
+      run: flutter build apk --release --no-tree-shake-icons --target-platform android-arm64,android-x64
 
     - name: Build AAB
-      run: flutter build appbundle --debug --no-tree-shake-icons --target-platform android-arm64,android-x64
+      run: flutter build appbundle --release --no-tree-shake-icons --target-platform android-arm64,android-x64
 
     - name: Rename artifacts
       run: |
-        mv build/app/outputs/flutter-apk/app-debug.apk note-counter-pro.apk
-        mv build/app/outputs/bundle/debug/app-debug.aab note-counter-pro.aab
+        mv build/app/outputs/flutter-apk/app-release.apk note-counter-pro.apk
+        mv build/app/outputs/bundle/release/app-release.aab note-counter-pro.aab
 
     - name: Diagnose 16 KB alignment (fixed for 64-bit ELF)
       run: |
