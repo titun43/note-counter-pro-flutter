@@ -86,10 +86,10 @@ jobs:
         ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No NDK found"
 
     - name: Build APK
-      run: flutter build apk --release --no-tree-shake-icons --target-platform android-arm64,android-x64
+      run: flutter build apk --release --no-tree-shake-icons --target-platform android-arm64
 
     - name: Build AAB
-      run: flutter build appbundle --release --no-tree-shake-icons --target-platform android-arm64,android-x64
+      run: flutter build appbundle --release --no-tree-shake-icons --target-platform android-arm64
 
     - name: Rename artifacts
       run: |
