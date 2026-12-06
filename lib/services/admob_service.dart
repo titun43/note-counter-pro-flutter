@@ -290,7 +290,6 @@ class AdMobService {
       AppOpenAd.load(
         adUnitId: appOpenAdUnitId,
         request: const AdRequest(),
-        orientation: AppOpenAd.orientationPortrait,
         adLoadCallback: AppOpenAdLoadCallback(
           onAdLoaded: (ad) {
             _appOpenAd = ad;

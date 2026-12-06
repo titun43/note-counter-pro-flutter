@@ -43,8 +43,10 @@ dependencies:
   # Splash screen
   flutter_native_splash: ^2.4.0
 
-  # AdMob (stable version 3.x - no crash)
-  google_mobile_ads: ^3.1.0
+  # AdMob — upgraded to 6.x (play-services-ads 22.x was sunset Jun 30 2026;
+  # 6.x brings play-services-ads 24.1.0 which is supported). AppOpenAd.load
+  # no longer takes the orientation param (removed in google_mobile_ads 5.0.0).
+  google_mobile_ads: ^6.0.0
 
   # File picker (for restore backup)
   file_picker: ^8.1.2
