@@ -610,6 +610,10 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
 
   void _showExitDialog(BuildContext context) {
     final loc = context.loc;
+    // System navigation bar inset — edge-to-edge is enabled in main.dart.
+    // 3-button nav mode: ~48px; gesture nav mode: small/0. Without this the
+    // Yes/No buttons hide behind the 3-button system navigation bar.
+    final double bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -620,7 +624,7 @@ class _MainScaffoldState extends State<MainScaffold> with WidgetsBindingObserver
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
             child: Container(
-              margin: const EdgeInsets.all(16),
+              margin: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               decoration: BoxDecoration(
                 color: const Color(0xFF16213E).withOpacity(0.85),
