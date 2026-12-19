@@ -7,6 +7,7 @@ import '../models/customer.dart';
 import '../models/bill.dart';
 import '../models/product.dart';
 import 'backup_service.dart';
+import 'premium_service.dart';
 
 class StorageService extends ChangeNotifier {
   final SharedPreferences? _prefs;
@@ -583,16 +584,16 @@ class StorageService extends ChangeNotifier {
   /// Free-user limit: 5 products max. Premium = unlimited.
   static const int freeProductLimit = 5;
   bool get canAddProduct {
-    // Import injected lazily to avoid circular import in the lib layer.
-    // We rely on the calling screen to check PremiumService — but as a
-    // safety net, also enforce the hard cap here.
+    // Premium users are unlimited. The calling screen checks this too,
+    // but the storage layer must not silently block a PRO user's 6th
+    // product (that made Save appear to do nothing).
+    if (PremiumService().isPremium) return true;
     return _products.length < freeProductLimit;
   }
 
   Future<bool> addProduct(Product product) async {
-    // Hard cap (free-user limit). PremiumService is checked by the
-    // caller before reaching here; this is a defensive check.
-    if (_products.length >= freeProductLimit) return false;
+    // Hard cap (free-user limit) — premium-aware, see canAddProduct.
+    if (!canAddProduct) return false;
     _products.add(product);
     notifyListeners(); // UI updates instantly
     await _saveProducts(); // persist to disk in background

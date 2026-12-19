@@ -91,10 +91,38 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         _barcodeController.text = widget.initialBarcode!;
       }
     }
+    // Re-evaluate the Save button's enabled state on every keystroke.
+    // Without this the button keeps the state from the FIRST build
+    // (keyboard opening) and stays disabled forever for new products.
+    _lastCanSave = _canSave; // sync with the pre-filled form (edit mode)
+    for (final c in _validationControllers) {
+      c.addListener(_onFormChanged);
+    }
   }
+
+  /// Controllers whose text decides whether the form is submittable.
+  List<TextEditingController> get _validationControllers => [
+        _nameController,
+        _salePriceController,
+        _stockController,
+      ];
+
+  void _onFormChanged() {
+    // Only setState when the result actually changed — avoids a rebuild
+    // on every keystroke when the form is already submittable.
+    final can = _canSave;
+    if (can != _lastCanSave) {
+      setState(() => _lastCanSave = can);
+    }
+  }
+
+  bool _lastCanSave = false;
 
   @override
   void dispose() {
+    for (final c in _validationControllers) {
+      c.removeListener(_onFormChanged);
+    }
     _nameController.dispose();
     _barcodeController.dispose();
     _categoryController.dispose();
@@ -258,13 +286,23 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         }
         return;
       }
-      // INSTANT: play feedback immediately, then fire-and-forget save
+      // INSTANT: play feedback immediately, then persist.
       FeedbackService().success();
-      storage.addProduct(product);
+      final saved = await storage.addProduct(product);
+      if (!saved) {
+        // Hard cap hit between the earlier check and the write (race).
+        if (mounted) {
+          FeedbackService().error();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(loc.t('productLimitReached')),
+              backgroundColor: AppColors.warning,
+            ),
+          );
+        }
+        return;
+      }
     }
-
-    // Interstitial at natural break point (AdMob policy compliant).
-    AdMobService.showInterstitial();
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -283,6 +321,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       );
       if (mounted) Navigator.pop(context, true);
     }
+
+    // Interstitial at natural break point (AdMob policy compliant).
+    // Fired only AFTER the form is popped so the ad can never cover
+    // the price-tag sheet (a full-screen ad over the sheet froze the
+    // flow and made the save look like it did nothing).
+    AdMobService.showInterstitial();
   }
 
   @override
@@ -542,19 +586,28 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Save button
+                    // Save button (greyed out until the form is valid —
+                    // previously it looked identical whether tappable
+                    // or not, so users could not tell why taps did nothing)
                     Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFFD4AF37), Color(0xFFB8941F)],
-                        ),
+                        gradient: _lastCanSave
+                            ? const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFFD4AF37), Color(0xFFB8941F)],
+                              )
+                            : const LinearGradient(
+                                colors: [Color(0xFF9CA3AF), Color(0xFF6B7280)],
+                              ),
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFD4AF37).withOpacity(0.35),
+                            color: (_lastCanSave
+                                    ? const Color(0xFFD4AF37)
+                                    : const Color(0xFF9CA3AF))
+                                .withOpacity(0.35),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -564,7 +617,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                         color: Colors.transparent,
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12),
-                          onTap: _canSave ? _save : null,
+                          onTap: _lastCanSave ? _save : null,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             child: Row(
