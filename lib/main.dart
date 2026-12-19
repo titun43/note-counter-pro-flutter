@@ -13,6 +13,7 @@ import 'utils/constants.dart';
 import 'services/cloud_backup_service.dart';
 import 'services/referral_service.dart';
 import 'services/saved_upi_service.dart';
+import 'services/saved_barcode_service.dart';
 import 'services/group_split_service.dart';
 import 'services/feedback_service.dart';
 import 'utils/themes.dart';
@@ -123,6 +124,13 @@ void main() async {
   Future.delayed(const Duration(seconds: 7), () {
     GroupSplitService().init().catchError((e) {
       debugPrint('GroupSplitService init failed: $e');
+    });
+  });
+
+  // Initialize Saved Barcode service — load generated in-store barcodes
+  Future.delayed(const Duration(seconds: 7), () {
+    SavedBarcodeService().init().catchError((e) {
+      debugPrint('SavedBarcodeService init failed: $e');
     });
   });
 }

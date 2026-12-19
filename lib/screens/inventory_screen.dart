@@ -29,12 +29,12 @@ import '../models/bill.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import '../widgets/banner_ad_widget.dart';
+import '../widgets/price_tag_sheet.dart';
 import 'product_form_screen.dart';
 import 'stock_adjust_screen.dart';
 import 'bill_form_screen.dart';
 import 'bill_detail_screen.dart';
 import 'premium_screen.dart';
-import '../services/printer_service.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -386,28 +386,19 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  /// Print a barcode label for this product to a connected thermal
-  /// printer (#41).
+  /// Show the price-tag print sheet for this product (name + price +
+  /// scannable barcode). Replaces the old direct printBarcodeLabel call
+  /// so the user gets the copies stepper + printer-connect fallback.
   Future<void> _printBarcodeLabel(Product p) async {
-    final loc = context.loc;
     final storage = context.read<StorageService>();
     final symbol = AppConstants.getCurrencySymbol(storage.defaultCurrency);
-    final success = await PrinterService().printBarcodeLabel(
+    await showPriceTagSheet(
+      context,
       productName: p.name,
       price: p.salePrice,
       barcode: p.barcode,
       currencySymbol: symbol,
     );
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            success ? loc.t('labelPrinted') : loc.t('printFailed'),
-          ),
-          backgroundColor: success ? AppColors.success : AppColors.warning,
-        ),
-      );
-    }
   }
 
   Widget _salesStatCard(String label, String value, Color color) {

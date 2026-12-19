@@ -446,6 +446,20 @@ class AppLocalizations {
       'printFailed': 'Print failed. Is the printer connected?',
       'labelPrinted': 'Barcode label printed!',
       'printLabel': 'Print Label',
+      // === Price Tag / Saved Barcodes (v3.63.0) ===
+      'printPriceTag': 'Print Price Tag',
+      'howManyLabels': 'How many labels?',
+      'labelsUnit': 'labels',
+      'printTagBtn': 'Print Tag',
+      'printLater': 'Later',
+      'connectPrinter': 'Connect Printer',
+      'priceTagPrinted': 'Price tag printed',
+      'generateBarcode': 'Generate Barcode',
+      'randomEan13': 'Random EAN-13 (in-store)',
+      'barcodeGenerated': 'Barcode generated & saved',
+      'barcodeSaved': 'Barcode saved',
+      'barcodeDuplicate': 'This barcode is already saved',
+      'savedBarcodes': 'Saved Barcodes',
       // === Phase 5: Counter ↔ Khata + Quick Actions ===
       'selectCustomer': 'Select Customer',
       // === Inventory Manager ===
@@ -1191,6 +1205,20 @@ class AppLocalizations {
       'printFailed': 'প্রিন্ট ব্যর্থ। প্রিন্টার কি সংযুক্ত?',
       'labelPrinted': 'বারকোড লেবেল প্রিন্ট হয়েছে!',
       'printLabel': 'লেবেল প্রিন্ট করুন',
+      // === Price Tag / Saved Barcodes (v3.63.0) ===
+      'printPriceTag': 'প্রাইস ট্যাগ প্রিন্ট করুন',
+      'howManyLabels': 'কয়টি লেবেল?',
+      'labelsUnit': 'টি লেবেল',
+      'printTagBtn': 'ট্যাগ প্রিন্ট করুন',
+      'printLater': 'পরে',
+      'connectPrinter': 'প্রিন্টার সংযোগ করুন',
+      'priceTagPrinted': 'প্রাইস ট্যাগ প্রিন্ট হয়েছে',
+      'generateBarcode': 'বারকোড তৈরি করুন',
+      'randomEan13': 'র‍্যান্ডম EAN-13 (দোকানের ভেতরের)',
+      'barcodeGenerated': 'বারকোড তৈরি ও সেভ হয়েছে',
+      'barcodeSaved': 'বারকোড সেভ হয়েছে',
+      'barcodeDuplicate': 'এই বারকোড আগেই সেভ করা আছে',
+      'savedBarcodes': 'সেভ করা বারকোড',
       // === Phase 5: Counter ↔ Khata + Quick Actions ===
       'selectCustomer': 'গ্রাহক নির্বাচন করুন',
       // === Inventory Manager ===
@@ -1936,6 +1964,20 @@ class AppLocalizations {
       'printFailed': 'प्रिंट विफल। क्या प्रिंटर कनेक्ट है?',
       'labelPrinted': 'बारकोड लेबल प्रिंट हुआ!',
       'printLabel': 'लेबल प्रिंट करें',
+      // === Price Tag / Saved Barcodes (v3.63.0) ===
+      'printPriceTag': 'प्राइस टैग प्रिंट करें',
+      'howManyLabels': 'कितने लेबल?',
+      'labelsUnit': 'लेबल',
+      'printTagBtn': 'टैग प्रिंट करें',
+      'printLater': 'बाद में',
+      'connectPrinter': 'प्रिंटर कनेक्ट करें',
+      'priceTagPrinted': 'प्राइस टैग प्रिंट हुआ',
+      'generateBarcode': 'बारकोड बनाएं',
+      'randomEan13': 'रैंडम EAN-13 (दुकान के लिए)',
+      'barcodeGenerated': 'बारकोड बनाया और सेव हुआ',
+      'barcodeSaved': 'बारकोड सेव हुआ',
+      'barcodeDuplicate': 'यह बारकोड पहले से सेव है',
+      'savedBarcodes': 'सेव किए बारकोड',
       // === Phase 5: Counter ↔ Khata + Quick Actions ===
       'selectCustomer': 'ग्राहक चुनें',
       // === Inventory Manager ===

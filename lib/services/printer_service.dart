@@ -357,4 +357,107 @@ class PrinterService {
       return false;
     }
   }
+
+  /// Print a scannable price tag label for a product.
+  ///
+  /// Layout per tag:
+  ///   Product name (bold, double height)
+  ///   Price        (bold, double height)
+  ///   SCANNABLE EAN-13 barcode (native ESC/POS GS k command — a real
+  ///   barcode the shop's physical scanner can read, not just text)
+  ///   Barcode number as text (readable backup for entry by hand)
+  ///
+  /// [copies] prints the same tag N times (each with its own cut) so a
+  /// shopkeeper can label N pieces of the product in one go.
+  ///
+  /// If the printer rejects the native barcode command, we fall back to
+  /// the old text-only label so printing never fails entirely.
+  ///
+  /// NOTE: Price Tag printing is FREE for all users (not premium-gated).
+  Future<bool> printPriceTag({
+    required String productName,
+    required double price,
+    required String? barcode,
+    required String currencySymbol,
+    int copies = 1,
+  }) async {
+    if (!_isConnected || _printer == null) {
+      debugPrint('PrinterService: not connected');
+      return false;
+    }
+
+    final n = copies < 1 ? 1 : copies;
+
+    try {
+      final p = _printer!;
+
+      for (int i = 0; i < n; i++) {
+        // Product name
+        p.text(productName,
+            styles: const PosStyles(
+              align: PosAlign.center,
+              bold: true,
+              height: PosTextSize.size2,
+              width: PosTextSize.size2,
+            ));
+
+        // Price (skipped for standalone saved barcodes where price == 0)
+        if (price > 0) {
+          p.text('$currencySymbol${price.toStringAsFixed(2)}',
+              styles: const PosStyles(
+                align: PosAlign.center,
+                bold: true,
+                height: PosTextSize.size2,
+                width: PosTextSize.size2,
+              ));
+        }
+
+        // Scannable barcode (native ESC/POS command) + number as text.
+        if (barcode != null && barcode.isNotEmpty) {
+          final digits = barcode.replaceAll(RegExp(r'[^0-9]'), '');
+          final isEan13 = digits.length == 12 || digits.length == 13;
+          if (isEan13) {
+            try {
+              p.barcode(
+                Barcode.ean13(digits.split('').map(int.parse).toList()),
+                width: 2,
+                height: 60,
+                textPos: BarcodeText.below,
+                align: PosAlign.center,
+              );
+            } catch (e) {
+              // Some cheap printers reject the barcode command — print
+              // the number as large text instead so the tag still works.
+              debugPrint('PrinterService: native barcode failed: $e');
+              p.text(barcode,
+                  styles: const PosStyles(
+                    align: PosAlign.center,
+                    bold: true,
+                    height: PosTextSize.size2,
+                    width: PosTextSize.size2,
+                  ));
+            }
+          } else {
+            // Non-EAN13 barcode (e.g. Code128 from generator) — number only.
+            p.text(barcode,
+                styles: const PosStyles(
+                  align: PosAlign.center,
+                  bold: true,
+                  height: PosTextSize.size2,
+                  width: PosTextSize.size2,
+                ));
+          }
+        }
+
+        p.feed(2);
+        p.cut();
+      }
+
+      debugPrint('PrinterService: $n price tag(s) printed');
+      return true;
+    } catch (e) {
+      debugPrint('PrinterService: printPriceTag failed: $e');
+      return false;
+    }
+  }
 }

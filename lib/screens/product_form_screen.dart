@@ -23,10 +23,13 @@ import '../services/storage_service.dart';
 import '../services/admob_service.dart';
 import '../services/premium_service.dart';
 import '../services/feedback_service.dart';
+import '../services/saved_barcode_service.dart';
 import '../models/product.dart';
+import '../models/saved_barcode.dart';
 import '../utils/constants.dart';
 import '../utils/app_localizations.dart';
 import '../widgets/banner_ad_widget.dart';
+import '../widgets/price_tag_sheet.dart';
 import 'premium_screen.dart';
 
 class ProductFormScreen extends StatefulWidget {
@@ -125,6 +128,39 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           ),
         );
       }
+    }
+  }
+
+  /// Generate a random in-store EAN-13 barcode (prefix '2' + checksum),
+  /// unique against both saved barcodes and existing product barcodes.
+  /// The generated code is saved to the Barcode Generator's saved list so
+  /// it can be re-printed later.
+  Future<void> _generateBarcode() async {
+    final storage = context.read<StorageService>();
+    final existing = storage.products
+        .map((p) => p.barcode)
+        .whereType<String>()
+        .toSet();
+
+    final code = SavedBarcodeService().generateUnique(
+      existingBarcodes: existing,
+    );
+
+    // Save to the generator's saved list (from where it can be printed).
+    await SavedBarcodeService().add(
+      SavedBarcode.create(code: code, productName: _nameController.text.trim()),
+    );
+
+    setState(() => _barcodeController.text = code);
+    FeedbackService().click();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.loc.t('barcodeGenerated')),
+          backgroundColor: AppColors.success,
+          duration: const Duration(seconds: 1),
+        ),
+      );
     }
   }
 
@@ -237,7 +273,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           backgroundColor: AppColors.success,
         ),
       );
-      Navigator.pop(context, true);
+      // Offer a price-tag print right after save (name + price +
+      // scannable barcode). Sheet closes itself; pop happens after.
+      await showPriceTagSheet(
+        context,
+        productName: name,
+        price: sale,
+        barcode: barcode,
+      );
+      if (mounted) Navigator.pop(context, true);
     }
   }
 
@@ -326,6 +370,29 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                             icon: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 22),
                             onPressed: _scanBarcode,
                             tooltip: loc.t('scanBarcode'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF6366F1).withOpacity(0.3),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: IconButton(
+                            icon: const Icon(Icons.casino, color: Colors.white, size: 22),
+                            onPressed: _generateBarcode,
+                            tooltip: loc.t('generateBarcode'),
                           ),
                         ),
                       ],
